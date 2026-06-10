@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>à la mode - Luxury Fashion</title>
+
+  <script type="module" crossorigin src="/assets/index-BcUJoJ2Y.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-wn6lOS8H.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                  ✦ à la mode
+            </div>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="checkout.html">Checkout</a></li>
+                <li><button class="cart-toggle">Cart (<span class="cart-count">0</span>)</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero fade-in">
+            <h1>Welcome to à la mode</h1>
+            <p>Discover timeless luxury fashion pieces</p>
+        </section>
+
+        <section class="products fade-in">
+            <h2>Our Collection</h2>
+            <div class="product-grid" id="product-grid">
+                <!-- Products will be loaded here -->
+            </div>
+        </section>
+    </main>
+
+    <div class="cart-drawer">
+        <button class="close-cart">&times;</button>
+        <h2>Your Cart</h2>
+        <div class="cart-items">
+            <!-- Cart items will be displayed here -->
+        </div>
+        <div class="cart-total">Total: $0.00</div>
+        <a href="checkout.html" class="checkout-btn">Proceed to Checkout</a>
+    </div>
+
+    <div class="chat-fab">💬</div>
+    <div class="chat-window">
+        <div class="chat-header">
+            <span>AI Concierge</span>
+            <button class="close-chat">&times;</button>
+        </div>
+        <div class="chat-messages">
+            <div class="message bot">Hello! I'm your personal fashion concierge. How can I assist you today?</div>
+        </div>
+        <div class="chat-input">
+            <input type="text" placeholder="Type your message...">
+            <button>Send</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2023 à la mode. All rights reserved.</p>
+    </footer>
+
+
+    <script>
+        const API_BASE = 'https://ala-mode-backend-981717649970.us-central1.run.app';
+
+        // Load products
+        fetch(`${API_BASE}/products`)
+            .then(response => response.json())
+            .then(products => {
+                const grid = document.getElementById('product-grid');
+                products.forEach(product => {
+                    const card = document.createElement('div');
+                    card.className = 'product-card';
+                    card.innerHTML = `
+                        <img src="${product.imageURL}" alt="${product.name}" class="product-image">
+                        <div class="product-info">
+                            <div class="product-name">${product.name}</div>
+                            <div class="product-price">₹${product.price.toLocaleString()}</div>
+                            <button class="add-to-cart" onclick="addToCart({id: ${product.id}, name: '${product.name}', price: ${product.price}})">Add to Cart</button>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            })
+            .catch(error => console.error('Error loading products:', error));
+    </script>
+</body>
+</html>

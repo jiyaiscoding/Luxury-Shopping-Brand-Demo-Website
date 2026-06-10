@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - à la mode</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <svg width="50" height="50" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50 10 L70 30 L70 70 L60 80 L60 90 L40 90 L40 80 L30 70 L30 30 Z" fill="none" stroke="#FFD700" stroke-width="3"/>
+                    <circle cx="50" cy="20" r="5" fill="#FFD700"/>
+                </svg>
+                à la mode
+            </div>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="checkout.html">Checkout</a></li>
+                <li><button class="cart-toggle">Cart (<span class="cart-count">0</span>)</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="checkout fade-in">
+            <h1>Checkout</h1>
+            <div class="cart-summary">
+                <h2>Your Cart</h2>
+                <div class="cart-items">
+                    <!-- Cart items will be displayed here -->
+                </div>
+                <div class="cart-total">Total: $0.00</div>
+            </div>
+            <form id="checkout-form">
+                <h2>Payment Information</h2>
+                <div>
+                    <label for="card-number">Card Number:</label>
+                    <input type="text" id="card-number" name="card-number" placeholder="1234 5678 9012 3456" required>
+                </div>
+                <div>
+                    <label for="expiry">Expiry Date:</label>
+                    <input type="text" id="expiry" name="expiry" placeholder="MM/YY" required>
+                </div>
+                <div>
+                    <label for="cvv">CVV:</label>
+                    <input type="text" id="cvv" name="cvv" placeholder="123" required>
+                </div>
+                <button type="submit">Complete Purchase</button>
+            </form>
+        </section>
+    </main>
+
+    <div class="cart-drawer">
+        <button class="close-cart">&times;</button>
+        <h2>Your Cart</h2>
+        <div class="cart-items">
+            <!-- Cart items will be displayed here -->
+        </div>
+        <div class="cart-total">Total: $0.00</div>
+        <a href="checkout.html" class="checkout-btn">Proceed to Checkout</a>
+    </div>
+
+    <div class="chat-fab">💬</div>
+    <div class="chat-window">
+        <div class="chat-header">
+            <span>AI Concierge</span>
+            <button class="close-chat">&times;</button>
+        </div>
+        <div class="chat-messages">
+            <div class="message bot">Hello! I'm your personal fashion concierge. How can I assist you today?</div>
+        </div>
+        <div class="chat-input">
+            <input type="text" placeholder="Type your message...">
+            <button>Send</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2023 à la mode. All rights reserved.</p>
+    </footer>
+
+    <script type="module" src="script.js"></script>
+    <script>
+        // Load cart on checkout page
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCartDisplay();
+            
+            // Update cart summary
+            const cartItems = document.querySelector('.checkout .cart-items');
+            let total = 0;
+            cart.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'cart-item';
+                itemDiv.innerHTML = `
+                    <span>${item.name}</span>
+                    <span>₹${item.price.toLocaleString()}</span>
+                `;
+                cartItems.appendChild(itemDiv);
+                total += item.price;
+            });
+            document.querySelector('.checkout .cart-total').textContent = `Total: ₹${total.toLocaleString()}`;
+            
+            // Checkout form submission
+            document.getElementById('checkout-form').addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const totalAmount = total;
+                
+                try {
+                    const response = await fetch('https://ala-mode-backend-cup7wcaxea-uc.a.run.app/process-payment', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ cart, total: totalAmount }),
+                    });
+                    const result = await response.json();
+                    alert(result.message);
+                    // Clear cart
+                    cart = [];
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    updateCartDisplay();
+                    // Redirect to home
+                    window.location.href = 'index.html';
+                } catch (error) {
+                    console.error('Error:', error);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
